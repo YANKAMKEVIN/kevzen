@@ -3,7 +3,8 @@
 import { TAU, C, SP, clamp } from '../core/config';
 import { type Garden } from '../core/garden';
 import { stoneAt } from '../core/tools';
-import { ctx, mood } from './view';
+import { ctx, mood, view } from './view';
+import { lite } from './quality';
 
 let noisePat: CanvasPattern | null = null;
 function noise(): CanvasPattern {
@@ -35,7 +36,7 @@ export function drawLight(g: Garden, t: number): void {
     const cx = ((t * .006 * (k + 1) + k * vw * .6) % (vw + M)) - M / 2, cy = vh * (.3 + k * .4), r = M * .45;
     ctx.save(); ctx.translate(cx, cy); ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
   }
-  ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .07; ctx.fillStyle = noise(); ctx.fillRect(0, 0, vw, vh); ctx.globalAlpha = 1;
+  if (!lite(view.cap)) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .07; ctx.fillStyle = noise(); ctx.fillRect(0, 0, vw, vh); ctx.globalAlpha = 1; }
   ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = gr.vig; ctx.fillRect(0, 0, vw, vh);
 }
 

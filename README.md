@@ -109,3 +109,21 @@ Les tests de navigateur (`tests/e2e/*.spec.ts`, réglages dans `playwright.confi
 
 Non vérifié automatiquement : Safari (WebKit) et Firefox (seul Chromium tourne ici et en CI), l'écoute des sons.
 La CI (`.github/workflows/tests.yml`) lance tout sur chaque PR et bloque en cas d'échec ; captures et rapport en artefact.
+
+## Appli Android
+
+KevZen existe aussi en appli Android (Capacitor) : plein écran, icône et écran de démarrage tirés de l'illustration du titre, polices et images embarquées (aucune connexion nécessaire).
+
+- **Télécharger** : [kevzen.apk](https://github.com/yankamkevin/kevzen/releases/latest/download/kevzen.apk) (dernière version publiée).
+- **Bouton retour** : il referme la galerie, arrête la méditation, sinon il quitte l'appli. Le jardin en cours est gardé et revient à la prochaine ouverture.
+- **Arrière-plan** : le jardin est enregistré, l'image et le son s'arrêtent, puis reprennent au retour.
+- **CI** (`.github/workflows/android.yml`) : construction de l'APK, puis parcours complet au doigt sur un émulateur Android (`e2e/android.mjs`) ; à chaque fusion sur `main`, l'APK est publié dans les Releases (`android-v<version>`).
+
+```bash
+npm run mobile:sync     # build + contrôle de dist/ + copie dans android/
+npm run mobile:apk      # APK de release (signé si les secrets ANDROID_KEYSTORE_* existent)
+npm run mobile:icones   # régénère icônes et écran de démarrage (mobile/mobile.config.json)
+npm run mobile:test     # parcours au doigt sur un Android branché (adb)
+```
+
+Signature : `bash mobile/creer-cle.sh kevzen` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).
