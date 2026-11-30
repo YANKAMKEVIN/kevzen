@@ -11,6 +11,9 @@ const ptr = { x: -99, y: -99, in: false, mouse: false };
 const pen = { x: 0, y: 0, on: false };
 const dir = { x: 1, y: 0 };
 let travel = 0;
+/** Le geste n'a encore rien tracé : son pas d'annulation n'est créé qu'au premier trait,
+ * pour qu'un simple toucher du sable n'ajoute pas un « Annuler » vide ni n'efface « Rétablir ». */
+let pending = false;
 
 export const isDrawing = (): boolean => down !== null;
 
@@ -21,7 +24,7 @@ function applyTool(ax: number, ay: number, bx: number, by: number, speed: number
 }
 
 /** Interrompt le geste en cours (onglet caché, galerie ouverte). */
-export function cancelGesture(): void { if (down === null) return; down = null; pen.on = false; swish(0); document.body.classList.remove('quiet'); }
+export function cancelGesture(): void { if (down === null) return; down = null; pen.on = false; pending = false; swish(0); document.body.classList.remove('quiet'); }
 
 /** Pointeur virtuel du clavier (les vrais pointeurs ont un identifiant positif ou nul). */
 export const KEY_POINTER = -1;
@@ -36,7 +39,7 @@ export function pressAt(x: number, y: number, id: number): boolean {
   ensureAudio(); ui.lastAct = performance.now();
   ptr.x = x; ptr.y = y;
   if (ui.tool === 'stone') { pushUndo(g); const i = stoneAt(g, x, y); if (i >= 0) removeStone(g, i); else placeStone(g, x, y, randomRadius(g)); changed(); return false; }
-  down = id; pushUndo(g); pen.x = x; pen.y = y; pen.on = true; travel = 0; document.body.classList.add('quiet'); changed();
+  down = id; pending = true; pen.x = x; pen.y = y; pen.on = true; travel = 0; document.body.classList.add('quiet');
   return true;
 }
 
@@ -47,7 +50,7 @@ export function pointTo(x: number, y: number): void { ptr.x = x; ptr.y = y; ui.l
 export const pointer = (): { readonly x: number; readonly y: number } => ptr;
 
 /** Fin du tracé commencé par ce pointeur. */
-export function releaseGesture(id: number): void { if (id === down) { cancelGesture(); changed(); } }
+export function releaseGesture(id: number): void { if (id !== down) return; const drew = !pending; cancelGesture(); if (drew) changed(); }
 
 export function bindGestures(onChange: () => void): void {
   changed = onChange;
@@ -68,6 +71,7 @@ export function stepGesture(dt: number): void {
   if (down === null || !pen.on) return;
   const k = .38 * Math.min(dt, 2), nx = pen.x + (ptr.x - pen.x) * k, ny = pen.y + (ptr.y - pen.y) * k, dx = nx - pen.x, dy = ny - pen.y, d = Math.hypot(dx, dy);
   if (d <= .25) { swish(0); return; }
+  if (pending) { pending = false; pushUndo(g); changed(); }
   applyTool(pen.x, pen.y, nx, ny, d / dt); dir.x += (dx / d - dir.x) * .3; dir.y += (dy / d - dir.y) * .3; const L = Math.hypot(dir.x, dir.y) || 1; dir.x /= L; dir.y /= L;
   pushParts(nx, ny, dx, dy); travel += d; if (ui.tool === 'rake' && travel > 44) { travel = 0; note(nx, ny); } pen.x = nx; pen.y = ny;
 }
