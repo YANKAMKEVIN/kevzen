@@ -3,7 +3,8 @@
 import { C, clamp, rng } from '../core/config';
 import type { Garden } from '../core/garden';
 import { art } from '../art';
-import { ctx, mood } from './view';
+import { ctx, mood, view } from './view';
+import { lite } from './quality';
 
 let grain = new Float32Array(0);
 let sand: HTMLCanvasElement | null = null;
@@ -50,7 +51,7 @@ export function drawSand(g: Garden): number {
   if (!sand) return n;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(sand, 0, 0, g.W * C, g.H * C);
-  const pat = sandPattern();
+  const pat = lite(view.cap) ? null : sandPattern();
   if (pat) {
     // grain du sable peint, en surimpression douce sur le relief ombré
     ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = pat; ctx.fillRect(0, 0, g.W * C, g.H * C);
