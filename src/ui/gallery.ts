@@ -48,7 +48,7 @@ function row(it: GalleryItem): HTMLLIElement {
   const open = document.createElement('button'); open.className = 'open'; open.textContent = 'Ouvrir'; open.onclick = () => openGarden(it);
   const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Effacer'; del.setAttribute('aria-label', `Effacer ${it.name}`);
   del.onclick = () => {
-    if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Sûr ?'; return; }
+    if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Sûr ?'; del.setAttribute('aria-label', `Confirmer : effacer ${it.name}`); return; }
     removeGarden(browserStore(), it.id); if (ui.galleryId === it.id) ui.galleryId = null; say(`« ${it.name} » effacé.`); render();
   };
   const act = document.createElement('div'); act.className = 'act'; act.append(open, del);

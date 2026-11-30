@@ -16,6 +16,12 @@ Un jardin zen génératif à jouer dans le navigateur. Ratissez le sable, posez 
 - **Jardin gardé tout seul** : le jardin en cours est enregistré quelques instants après chaque geste ; fermez la page, il vous attend au retour.
 
 Raccourcis clavier : `1` râteau, `2` pierre, `3` lisser, `Z` annuler, `Maj+Z` ou `Ctrl+Y` rétablir, `N` nouveau jardin, `M` méditer, `G` galerie.
+Seuls Annuler et Rétablir se répètent quand on garde la touche enfoncée ; avec Ctrl, Cmd ou Alt, les autres touches restent au navigateur.
+
+**Tout au clavier** : à l'accueil, `Entrée` fait entrer dans le jardin. Le jardin prend alors le focus (ou `Tab` pour y revenir) :
+les **flèches** déplacent le râteau (`Maj` pour avancer finement), **`Espace` ou `Entrée` maintenue** ratisse ou lisse en suivant les
+flèches, et avec la Pierre, `Espace` pose une pierre ou retire celle qui est sous le curseur. `Tab` passe ensuite à la barre
+d'outils, `Échap` ferme la galerie et rend le focus au jardin.
 
 ## Le son
 
@@ -43,8 +49,10 @@ TypeScript strict, construit par Vite. Le modèle du jardin est pur (aucun DOM) 
   `serialize.ts` (jardin en JSON compact et versionné), `config.ts` (constantes, lumières).
 - `src/render/` : sable ombré seulement là où il a changé (rendu incrémental), pierres peintes une fois
   puis gardées en cache, particules et lumière sans allocation par image, résolution plafonnée à 2.
-- `src/ui/` : outils et clavier, gestes (un pointeur, souris ou doigt), galerie, boucle d'animation
-  (arrêtée quand l'onglet est caché, son mis en pause).
+- `src/ui/` : outils et raccourcis (`keys.ts`, partie pure testée), gestes (un pointeur, souris ou doigt), jardin au clavier
+  (`keyboard.ts`, mêmes gestes que le doigt), galerie, boucle d'animation (arrêtée quand l'onglet est caché, son mis en pause).
+- `src/fonts.ts` : polices embarquées (Shippori Mincho, Zen Kaku Gothic New, sous-ensemble latin, licence SIL OFL) :
+  aucune requête vers un service tiers, le jeu s'affiche pareil hors ligne.
 - `src/storage/` : réglages, galerie, jardin en cours (`autosave.ts`, regroupé par `debounce.ts`), fichier d'échange (`file.ts`), accès au stockage qui ne lève jamais.
 - `src/audio.ts` (musique créée en direct), `src/art.ts` (visuels peints, dans `public/art/`).
 - `?graine=N` dans l'adresse rend le jardin rejouable à l'identique (le jardin gardé n'est alors pas repris).
@@ -85,11 +93,19 @@ npm run unit       # tests unitaires (vitest) : outils, composition, jardinier, 
 npm run build
 npm run e2e        # Playwright (@playwright/test) sur le jeu construit, 2 workers
 npm run smoke      #   seulement la fumée : ordinateur, iPhone SE, Pixel 7
-npm run partie     #   tout sauf la fumée : partie, galerie, sauvegarde, fichier, mobile
+npm run partie     #   tout sauf la fumée : partie, clavier, cibles, captures, galerie, sauvegarde, fichier, mobile
 npm test           # tout, dans l'ordre
 ```
 
 Les tests de navigateur (`tests/e2e/*.spec.ts`, réglages dans `playwright.config.ts`) demandent Chromium
 (`npx playwright install chromium`). Le serveur du jeu construit est lancé tout seul sur un port pris au hasard entre 5200 et 5999
 (ou `KZ_PORT=5555`). Le tactile est joué avec de vrais événements tactiles envoyés par CDP.
+
+- `clavier.spec.ts` : le jardin entier au clavier (accueil, ratisser, lisser, pierres, raccourcis, focus, galerie).
+- `cibles.spec.ts` : cibles d'au moins 44 px (iPhone SE, téléphone couché, Android 360 px), polices embarquées, mouvements réduits.
+- `captures.spec.ts` : 6 captures de référence de l'interface (accueil, barre, galerie ; ordinateur et iPhone SE) dans
+  `tests/e2e/captures/`, jardin masqué, horloge figée, Chromium sans hinting. Après un changement visuel voulu :
+  `npx playwright test captures --update-snapshots`, puis relire les images.
+
+Non vérifié automatiquement : Safari (WebKit) et Firefox (seul Chromium tourne ici et en CI), l'écoute des sons.
 La CI (`.github/workflows/tests.yml`) lance tout sur chaque PR et bloque en cas d'échec ; captures et rapport en artefact.

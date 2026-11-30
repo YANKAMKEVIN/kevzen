@@ -10,7 +10,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   testMatch: '**/*.spec.ts',
   timeout: 120_000,
-  expect: { timeout: 8_000 },
+  expect: { timeout: 8_000, toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.002 } },
+  // captures de référence (tests/e2e/captures.spec.ts), les mêmes pour toutes les machines Linux
+  snapshotPathTemplate: '{testDir}/captures/{arg}{ext}',
   fullyParallel: true,
   workers: 2,
   retries: 0,
@@ -22,7 +24,8 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'only-on-failure',
     viewport: { width: 1280, height: 800 },
-    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+    // sans hinting des polices : le même rendu du texte en local et en CI
+    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--font-render-hinting=none'] },
   },
   webServer: {
     command: 'node tools/serve.mjs',

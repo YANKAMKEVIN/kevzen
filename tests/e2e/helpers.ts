@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 /** Le jardin vu par les tests (exposé par src/main.ts sous window.__kz). */
 interface Kz {
   G: { hm: Float32Array; vw: number; vh: number; W: number; mask: Uint8Array; tines: number; undoS: unknown[]; redoS: unknown[]; grow: unknown[]; sweep: unknown; stones: { x: number; y: number; r: number }[] };
-  ui: { entered: boolean; autoOn: boolean; panel: boolean; galleryId: string | null; resumed: boolean };
+  ui: { entered: boolean; autoOn: boolean; tool: string; panel: boolean; galleryId: string | null; resumed: boolean };
   stats: { frames: number; shaded: number };
   view: { dpr: number };
   loop: { running: boolean };
@@ -14,6 +14,7 @@ interface Kz {
   serialize(): Garden;
   autosave: { writes: number; last: string; resumed: boolean };
   heard: { last: string; count: number };
+  pointer(): { x: number; y: number };
 }
 export interface Garden { stones: unknown[]; sand: string; tines: number; vw: number; vh: number }
 declare global {

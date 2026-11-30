@@ -1,4 +1,5 @@
 /** Point d'entrée : relie le jardin (modèle pur), le rendu, le son, l'interface et la sauvegarde. */
+import './fonts';
 import '../style.css';
 import { VERSION, clamp } from './core/config';
 import { seed } from './core/garden';
@@ -10,8 +11,9 @@ import { loadArt } from './art';
 import { bindAudio, heard } from './audio';
 import { resize, clampParts, clearStoneCache, stats, view } from './render';
 import { garden as g, ui, $ } from './ui/state';
-import { bindGestures } from './ui/gestures';
-import { bindControls, setMood, setSound, setTool, refreshHistory } from './ui/controls';
+import { bindGestures, pointer } from './ui/gestures';
+import { bindControls, setMood, setSound, setTool, refreshHistory, setHint } from './ui/controls';
+import { bindKeyboard } from './ui/keyboard';
 import { bindGallery, openGallery } from './ui/gallery';
 import { start, bindVisibility, loop } from './ui/loop';
 import { bindAutosave, resumeAutosave, scheduleAutosave, autosave } from './ui/autosave';
@@ -27,6 +29,7 @@ bindAudio(g);
 bindControls(openGallery);
 bindGallery();
 bindGestures(() => { refreshHistory(); scheduleAutosave(); });
+bindKeyboard(setHint);
 bindVisibility();
 bindAutosave();
 addEventListener('resize', () => { resize(g); clampParts(g); refreshHistory(); });
@@ -38,7 +41,7 @@ setMood(save.mood); setSound(save.sound); setTool('rake'); refreshHistory();
 start();
 
 /** Accès pour les tests de bout en bout (lecture seule en pratique). */
-const kz: Record<string, unknown> = { G: g, ui, save, clamp, stats, view, loop, serialize: () => serializeGarden(g), autosave, heard };
+const kz: Record<string, unknown> = { G: g, ui, save, clamp, stats, view, loop, serialize: () => serializeGarden(g), autosave, heard, pointer };
 Object.assign(window, { __kz: kz });
 
 // visuels peints (titre, sable, pierres) : le jeu démarre sans eux et les prend dès qu'ils arrivent

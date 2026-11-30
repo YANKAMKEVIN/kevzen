@@ -4,18 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KevZen</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body class="pre">
-<canvas id="g" aria-label="Jardin de sable"></canvas>
+<canvas id="g" role="application" aria-label="Jardin de sable. Flèches pour déplacer le râteau, Espace pour ratisser ou poser une pierre."></canvas>
 <div class="top"><span class="mark">KevZen</span><span class="hint" id="hint">Glissez pour ratisser le sable</span></div>
-<div class="bar" id="bar">
+<div class="bar" id="bar" inert>
   <div class="grp" role="group" aria-label="Outils">
     <button id="t-rake" data-tool="rake" aria-pressed="true" title="Râteau (1)"><svg viewBox="0 0 24 24"><path d="M12 3v11M5 14h14M6 14v5M10 14v5M14 14v5M18 14v5"/></svg><span class="lbl">Râteau</span></button>
     <button id="t-stone" data-tool="stone" aria-pressed="false" title="Pierre (2)"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 4-7.5 8.5-7.5S20 10 20 14s-4 5-8 5-8-1-8-4z"/><path d="M8.5 11.5c1-1 2.5-1.6 4-1.6"/></svg><span class="lbl">Pierre</span></button>
     <button id="t-smooth" data-tool="smooth" aria-pressed="false" title="Lisser (3)"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 14c3-6 9-6 12 0"/></svg><span class="lbl">Lisser</span></button>
-    <button id="tines" title="Largeur du râteau"><svg viewBox="0 0 24 24"><path id="tic" d="M7 6v12M12 6v12M17 6v12"/></svg><span class="lbl" id="tinesL">Moyen</span></button>
+    <button id="tines" title="Largeur du râteau" aria-label="Largeur du râteau : Moyen"><svg viewBox="0 0 24 24"><path id="tic" d="M7 6v12M12 6v12M17 6v12"/></svg><span class="lbl" id="tinesL">Moyen</span></button>
   </div>
   <span class="sep"></span>
   <div class="grp" role="group" aria-label="Lumière" id="moods"></div>
@@ -48,7 +46,7 @@
     <h1>KevZen</h1>
     <p>Un jardin de sable qui respire. Ratissez, posez des pierres, écoutez le jardin vous répondre.</p>
     <p class="resume" id="resume" hidden>Votre jardin vous attend, tel que vous l'avez laissé.</p>
-    <button class="go" id="go">Entrer dans le jardin</button>
+    <button class="go" id="go" autofocus>Entrer dans le jardin</button>
     <small>Avec le son, c'est mieux. Casque conseillé.</small>
     <small class="ver" id="ver"></small>
   </div>
