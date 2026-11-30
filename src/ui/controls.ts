@@ -8,6 +8,9 @@ import { ensureAudio, tune, setVolume, pluck, bell, tok, note, panOf, undoSound,
 import { clearStoneCache, resetParts } from '../render';
 import { garden as g, ui, $, type Tool } from './state';
 import { scheduleAutosave } from './autosave';
+import { keyCursor } from './gestures';
+import { shortcutFor } from './keys';
+import { enableKeyboard } from './keyboard';
 
 const root = (): number => MOODS[save.mood].root;
 
@@ -19,12 +22,22 @@ const HINTS: Record<Tool | 'auto', string> = {
   smooth: 'Glissez pour effacer les traces',
   auto: 'Le jardinier ratisse pour vous. Respirez.',
 };
-const setHint = (): void => { $('hint').textContent = ui.autoOn ? HINTS.auto : HINTS[ui.tool]; };
+/** Le jardin a le focus clavier : on dit quelles touches jouer. */
+const KEY_HINTS: Record<Tool, string> = {
+  rake: 'Flèches pour déplacer le râteau, Espace maintenue pour ratisser',
+  stone: 'Flèches pour viser, Espace pour poser ou retirer une pierre',
+  smooth: 'Flèches pour déplacer, Espace maintenue pour lisser',
+};
+export const setHint = (): void => { $('hint').textContent = ui.autoOn ? HINTS.auto : (keyCursor.on ? KEY_HINTS : HINTS)[ui.tool]; };
 
 /** Met à jour l'état des boutons Annuler / Rétablir. */
 export function refreshHistory(): void {
-  $<HTMLButtonElement>('undo').disabled = !canUndo(g);
-  $<HTMLButtonElement>('redo').disabled = !canRedo(g);
+  const u = $<HTMLButtonElement>('undo'), r = $<HTMLButtonElement>('redo'), had = document.activeElement;
+  u.disabled = !canUndo(g);
+  r.disabled = !canRedo(g);
+  // un bouton désactivé perd le focus : au clavier, on le passe au voisin plutôt que de le laisser filer
+  if (had === u && u.disabled) (r.disabled ? $('new') : r).focus();
+  else if (had === r && r.disabled) (u.disabled ? $('new') : u).focus();
 }
 
 export function setTool(t: Tool): void {
@@ -68,7 +81,7 @@ export function bindControls(openGallery: () => void): void {
   document.querySelectorAll<HTMLElement>('[data-tool]').forEach(b => { b.onclick = () => { ensureAudio(); setTool(b.dataset.tool as Tool); }; });
   $('tines').onclick = () => {
     ui.tni = (ui.tni + 1) % TINES.length; const [n, name, d] = TINES[ui.tni];
-    g.tines = n; $('tinesL').textContent = name; $('tic').setAttribute('d', d); setTool('rake');
+    g.tines = n; $('tinesL').textContent = name; $('tines').setAttribute('aria-label', `Largeur du râteau : ${name}`); $('tic').setAttribute('d', d); setTool('rake');
   };
   $('moods').innerHTML = Object.entries(MOODS).map(([k, m]) => `<button class="sw" data-mood="${k}" title="${m.name}" aria-label="${m.name}" aria-pressed="false"><i style="background:${m.sw}"></i></button>`).join('');
   document.querySelectorAll<HTMLElement>('[data-mood]').forEach(b => { b.onclick = () => { ensureAudio(); if (isMoodKey(b.dataset.mood)) setMood(b.dataset.mood); pluck(root(), .12, 0); }; });
@@ -80,15 +93,21 @@ export function bindControls(openGallery: () => void): void {
   $('gal').onclick = () => { ensureAudio(); openGallery(); };
   addEventListener('keydown', e => {
     if (!ui.entered || ui.panel) return;
-    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    if ((k === 'z' && e.shiftKey) || (k === 'y' && mod)) { e.preventDefault(); doRedo(); }
-    else if (k === 'z') { e.preventDefault(); doUndo(); }
-    else if (k === '1') setTool('rake'); else if (k === '2') setTool('stone'); else if (k === '3') setTool('smooth');
-    else if (k === 'm') setAuto(!ui.autoOn); else if (k === 'n') doNew();
-    else if (k === 'g') openGallery();
+    const sc = shortcutFor(e);
+    if (sc === null) return;
+    if (sc === 'undo' || sc === 'redo') e.preventDefault();
+    if (sc === 'undo') doUndo(); else if (sc === 'redo') doRedo();
+    else if (sc === 'auto') setAuto(!ui.autoOn); else if (sc === 'new') doNew(); else if (sc === 'gallery') openGallery();
+    else setTool(sc);
   });
-  $('go').onclick = () => {
+  $('go').onclick = e => {
+    // un clic venu du clavier (Entrée, Espace) n'a pas de position : detail vaut 0
+    const go = $('go'), byKey = e.detail === 0;
     ui.entered = true; ensureAudio(); $('intro').classList.add('gone'); document.body.classList.remove('pre'); setAuto(false);
+    // l'accueil s'efface : plus rien à atteindre au clavier dedans, la barre d'outils devient atteignable
+    $('intro').inert = true; $('bar').inert = false; enableKeyboard();
+    // entré au clavier : le focus va au jardin (flèches et Espace), sinon il ne reste pas sur un bouton caché
+    if (byKey) $('g').focus(); else go.blur();
     setTimeout(() => { $('intro').style.display = 'none'; }, 1700);
     if (save.sound) setTimeout(() => bell(root() / 2, g.vw / 2), 200);
   };

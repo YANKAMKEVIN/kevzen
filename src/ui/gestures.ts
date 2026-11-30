@@ -23,16 +23,42 @@ function applyTool(ax: number, ay: number, bx: number, by: number, speed: number
 /** Interrompt le geste en cours (onglet caché, galerie ouverte). */
 export function cancelGesture(): void { if (down === null) return; down = null; pen.on = false; swish(0); document.body.classList.remove('quiet'); }
 
+/** Pointeur virtuel du clavier (les vrais pointeurs ont un identifiant positif ou nul). */
+export const KEY_POINTER = -1;
+/** Le curseur du clavier est montré (le jardin a le focus clavier). */
+export const keyCursor = { on: false };
+let changed: () => void = () => {};
+
+/** Commence un geste en (x, y) : pose ou retire une pierre, ou pose le râteau sur le sable.
+ * `id` : pointeur, ou KEY_POINTER. Renvoie true si un tracé commence (à finir par releaseGesture). */
+export function pressAt(x: number, y: number, id: number): boolean {
+  if (down !== null || !ui.entered || ui.panel) return false;
+  ensureAudio(); ui.lastAct = performance.now();
+  ptr.x = x; ptr.y = y;
+  if (ui.tool === 'stone') { pushUndo(g); const i = stoneAt(g, x, y); if (i >= 0) removeStone(g, i); else placeStone(g, x, y, randomRadius(g)); changed(); return false; }
+  down = id; pushUndo(g); pen.x = x; pen.y = y; pen.on = true; travel = 0; document.body.classList.add('quiet'); changed();
+  return true;
+}
+
+/** Le pointeur (ou le curseur du clavier) est en (x, y). */
+export function pointTo(x: number, y: number): void { ptr.x = x; ptr.y = y; ui.lastAct = performance.now(); }
+
+/** Position actuelle du pointeur (lecture seule). */
+export const pointer = (): { readonly x: number; readonly y: number } => ptr;
+
+/** Fin du tracé commencé par ce pointeur. */
+export function releaseGesture(id: number): void { if (id === down) { cancelGesture(); changed(); } }
+
 export function bindGestures(onChange: () => void): void {
+  changed = onChange;
   cv.addEventListener('pointerdown', e => {
-    if (down !== null || !ui.entered || ui.panel) return; ensureAudio(); ui.lastAct = performance.now();
-    ptr.x = e.clientX; ptr.y = e.clientY; ptr.mouse = e.pointerType === 'mouse';
-    if (ui.tool === 'stone') { pushUndo(g); const i = stoneAt(g, ptr.x, ptr.y); if (i >= 0) removeStone(g, i); else placeStone(g, ptr.x, ptr.y, randomRadius(g)); onChange(); return; }
+    if (down !== null) return;
+    keyCursor.on = false; ptr.mouse = e.pointerType === 'mouse';
+    if (!pressAt(e.clientX, e.clientY, e.pointerId)) return;
     try { cv.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
-    down = e.pointerId; pushUndo(g); pen.x = ptr.x; pen.y = ptr.y; pen.on = true; travel = 0; document.body.classList.add('quiet'); onChange();
   });
-  cv.addEventListener('pointermove', e => { if (down !== null && e.pointerId !== down) return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; ptr.mouse = e.pointerType === 'mouse'; ui.lastAct = performance.now(); });
-  const up = (e: PointerEvent): void => { if (e.pointerId === down) { cancelGesture(); onChange(); } };
+  cv.addEventListener('pointermove', e => { if (down !== null && e.pointerId !== down) return; pointTo(e.clientX, e.clientY); ptr.in = true; ptr.mouse = e.pointerType === 'mouse'; });
+  const up = (e: PointerEvent): void => releaseGesture(e.pointerId);
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ptr.in = false; });
 }
@@ -48,7 +74,7 @@ export function stepGesture(dt: number): void {
 
 /** Remplit `c` avec le curseur du joueur ; false s'il n'y en a pas à montrer. */
 export function playerCursor(c: Cursor): boolean {
-  if (!ui.entered || ui.panel || !(down !== null || (ptr.in && ptr.mouse))) return false;
+  if (!ui.entered || ui.panel || !(down !== null || keyCursor.on || (ptr.in && ptr.mouse))) return false;
   const p = down !== null && pen.on ? pen : ptr;
   c.x = p.x; c.y = p.y; c.dx = dir.x; c.dy = dir.y; c.tool = ui.tool;
   return true;
