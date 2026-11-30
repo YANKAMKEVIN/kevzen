@@ -13,6 +13,12 @@ const repeatKey = (page: Page, key: string, n: number, init: { metaKey?: boolean
   t.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
 }, { key, n, init });
 
+/** Plusieurs flèches (avec Maj) enfoncées ou relâchées d'un coup, sur l'élément qui a le focus. */
+const arrows = (page: Page, type: 'keydown' | 'keyup', keys: string[]): Promise<void> => page.evaluate(({ type, keys }) => {
+  const t = document.activeElement ?? document.body;
+  for (const key of keys) t.dispatchEvent(new KeyboardEvent(type, { key, shiftKey: true, bubbles: true, cancelable: true }));
+}, { type, keys });
+
 /** Entre au clavier : le bouton de l'accueil a le focus, Entrée suffit. */
 async function enterByKeyboard(page: Page): Promise<void> {
   await page.goto(URL_SEED);
@@ -90,11 +96,12 @@ test('pierres au clavier : Entrée pose, Entrée sur la pierre la retire, Maj vi
   await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp');
   const s0 = await stones(page);
   // Maj : pas fins, pour viser au pixel près
-  await page.keyboard.down('Shift'); await page.keyboard.down('ArrowRight'); await page.keyboard.down('ArrowDown');
+  // les deux flèches enfoncées et relâchées dans la même tâche : aucune image ne voit une seule flèche
+  await arrows(page, 'keydown', ['ArrowRight', 'ArrowDown']);
   await expect.poll(() => page.evaluate(() => __kz.pointer().y), { timeout: 15_000 }).toBeGreaterThan(40);
-  await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowDown'); await page.keyboard.up('Shift');
+  await arrows(page, 'keyup', ['ArrowRight', 'ArrowDown']);
   const p = await page.evaluate(() => __kz.pointer());
-  expect(p.x, 'en diagonale fine, x et y avancent ensemble').toBeCloseTo(p.y, 0);
+  expect(p.x, 'en diagonale fine, x et y avancent ensemble').toBeCloseTo(p.y, 5);
   await page.keyboard.press('Enter'); await sleep(300);
   expect(await stones(page), 'Entrée pose une pierre').toBe(s0 + 1);
   const st = await page.evaluate(() => __kz.G.stones[__kz.G.stones.length - 1]);
