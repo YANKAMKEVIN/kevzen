@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : icône et écran de démarrage tirés de l'illustration du titre (une pierre moussue et ses cercles ratissés, public/art/titre.webp). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/art/titre.webp",
+    "backgroundCrop": { "left": 1350, "top": 360, "width": 560, "height": 560 },
+    "color": "#1b1714"
+  }
+}

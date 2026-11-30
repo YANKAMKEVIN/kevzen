@@ -43,8 +43,11 @@ export function stop(): void {
 
 /** Pause automatique quand l'onglet est caché. */
 export function bindVisibility(): void {
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelGesture(); stop(); pauseAudio(true); }
-    else { pauseAudio(false); start(); }
-  });
+  document.addEventListener('visibilitychange', () => veille(document.hidden));
+}
+
+/** Jardin en veille (onglet caché, appli Android en arrière-plan) : geste lâché, image et son arrêtés. */
+export function veille(cachee: boolean): void {
+  if (cachee) { cancelGesture(); stop(); pauseAudio(true); }
+  else { pauseAudio(false); start(); }
 }

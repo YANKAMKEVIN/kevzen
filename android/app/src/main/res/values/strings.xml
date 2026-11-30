@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KevZen</string>
+    <string name="title_activity_main">KevZen</string>
+    <string name="package_name">dev.kevin.kevzen</string>
+    <string name="custom_url_scheme">dev.kevin.kevzen</string>
+</resources>

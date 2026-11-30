@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevzen",
+  "appName": "KevZen",
+  "webDir": "dist",
+  "backgroundColor": "#1b1714",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#1b1714",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

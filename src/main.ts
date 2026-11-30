@@ -12,11 +12,12 @@ import { bindAudio, heard } from './audio';
 import { resize, clampParts, clearStoneCache, stats, view } from './render';
 import { garden as g, ui, $ } from './ui/state';
 import { bindGestures, pointer } from './ui/gestures';
-import { bindControls, setMood, setSound, setTool, refreshHistory, setHint } from './ui/controls';
+import { bindControls, setMood, setSound, setTool, refreshHistory, setHint, setAuto } from './ui/controls';
 import { bindKeyboard } from './ui/keyboard';
-import { bindGallery, openGallery } from './ui/gallery';
-import { start, bindVisibility, loop } from './ui/loop';
-import { bindAutosave, resumeAutosave, scheduleAutosave, autosave } from './ui/autosave';
+import { bindGallery, openGallery, closeGallery } from './ui/gallery';
+import { start, bindVisibility, loop, veille } from './ui/loop';
+import { bindAutosave, resumeAutosave, scheduleAutosave, autosave, flushAutosave } from './ui/autosave';
+import { initNatif } from './native/natif';
 
 const params = new URLSearchParams(location.search);
 const graine = Number(params.get('graine'));
@@ -39,6 +40,13 @@ resize(g); compose(g); fillFlat(g);
 if (!seeded && resumeAutosave()) { ui.resumed = true; $('resume').hidden = false; }
 setMood(save.mood); setSound(save.sound); setTool('rake'); refreshHistory();
 start();
+
+// Appli Android : bouton retour (galerie, méditation, sortie) et arrière-plan (jardin gardé, son coupé).
+initNatif({
+  etatRetour: () => ({ galerie: ui.panel, medite: ui.entered && ui.autoOn }),
+  retour: a => { if (a === 'fermer') closeGallery(); else setAuto(false); },
+  veille: cachee => { if (cachee) flushAutosave(); veille(cachee); },
+});
 
 /** Accès pour les tests de bout en bout (lecture seule en pratique). */
 const kz: Record<string, unknown> = { G: g, ui, save, clamp, stats, view, loop, serialize: () => serializeGarden(g), autosave, heard, pointer };

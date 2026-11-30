@@ -1,6 +1,6 @@
 {
   "name": "kevzen",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,15 +14,26 @@
     "smoke": "playwright test smoke",
     "partie": "playwright test --grep-invert fumée",
     "e2e": "playwright test",
-    "test": "npm run typecheck && npm run unit && npm run build && npm run e2e"
+    "test": "npm run typecheck && npm run unit && npm run build && npm run e2e",
+    "mobile:sync": "npm run build && node mobile/check-dist.mjs && cap sync android",
+    "mobile:icones": "node mobile/icones.mjs",
+    "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
+    "mobile:test": "node e2e/android.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@fontsource/shippori-mincho": "5.3.0",
     "@fontsource/zen-kaku-gothic-new": "5.3.1",
     "@playwright/test": "1.63.0",
     "@types/node": "22.15.30",
+    "sharp": "0.35.5",
     "typescript": "5.8.3",
     "vite": "8.4.0",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3"
   }
 }
