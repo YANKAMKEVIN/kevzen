@@ -101,6 +101,8 @@ Les tests de navigateur (`tests/e2e/*.spec.ts`, réglages dans `playwright.confi
 (`npx playwright install chromium`). Le serveur du jeu construit est lancé tout seul sur un port pris au hasard entre 5200 et 5999
 (ou `KZ_PORT=5555`). Le tactile est joué avec de vrais événements tactiles envoyés par CDP.
 
+- `toucher.spec.ts` : un toucher du sable sans glisser (souris, doigt, Espace seule) ne crée pas d'« Annuler » vide
+  et n'efface pas « Rétablir ».
 - `clavier.spec.ts` : le jardin entier au clavier (accueil, ratisser, lisser, pierres, raccourcis, focus, galerie).
 - `cibles.spec.ts` : cibles d'au moins 44 px (iPhone SE, téléphone couché, Android 360 px), polices embarquées, mouvements réduits.
 - `captures.spec.ts` : 6 captures de référence de l'interface (accueil, barre, galerie ; ordinateur et iPhone SE) dans
@@ -108,6 +110,14 @@ Les tests de navigateur (`tests/e2e/*.spec.ts`, réglages dans `playwright.confi
   `npx playwright test captures --update-snapshots`, puis relire les images.
 
 Non vérifié automatiquement : Safari (WebKit) et Firefox (seul Chromium tourne ici et en CI), l'écoute des sons.
+
+## À décider par Kevin
+
+- **Rendre la CI obligatoire** sur `main` (Settings > Branches : exiger « Typage, tests unitaires et build » et
+  « Bout en bout Playwright ») : aujourd'hui elle bloque la PR à l'œil, pas la fusion.
+- **Fin d'un trait très rapide** : le râteau suit le doigt en douceur ; un trait lancé et lâché d'un coup s'arrête
+  jusqu'à ~60 px avant le doigt (mesuré : lâché à x = 1050, sable creusé jusqu'à x = 992). Le prolonger jusqu'au
+  point de lâcher changerait la sensation du geste : laissé tel quel.
 La CI (`.github/workflows/tests.yml`) lance tout sur chaque PR et bloque en cas d'échec ; captures et rapport en artefact.
 
 ## Appli Android
