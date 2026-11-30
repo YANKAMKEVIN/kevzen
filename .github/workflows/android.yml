@@ -25,15 +25,15 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - run: npm ci --no-audit --no-fund
       - name: Fichiers du jeu -> projet Android
         run: npm run mobile:sync
@@ -69,12 +69,12 @@ jobs:
           mkdir -p apk && cp "$APK" apk/kevzen.apk && cp android/app/build/outputs/apk/debug/app-debug.apk apk/kevzen-debug.apk
           echo "Taille de l'APK : $(du -h apk/kevzen.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
           echo "version=$V" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kevzen-apk
           path: apk/kevzen.apk
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kevzen-debug-apk
           path: apk/kevzen-debug.apk
@@ -86,12 +86,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: kevzen-debug-apk
       - name: Accélération matérielle (KVM)
@@ -114,7 +114,7 @@ jobs:
           script: npm run mobile:test -- kevzen-debug.apk
       - name: Captures et journal
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: captures-android
           path: e2e/out/
@@ -129,8 +129,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           name: kevzen-apk
       - name: Release « android-vX.Y.Z »
