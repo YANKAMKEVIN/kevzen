@@ -9,6 +9,7 @@ import { drawParts } from './particles';
 export { clearStoneCache, type Cursor };
 export { resetParts, clampParts, stepParts, pushParts, partCount } from './particles';
 export { cv, view, MAX_DPR } from './view';
+export { quality, trackFrame } from './quality';
 
 /** Statistiques de rendu (lues par les tests de bout en bout). */
 export const stats = { frames: 0, shaded: 0 };

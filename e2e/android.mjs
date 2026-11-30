@@ -102,7 +102,8 @@ try {
   await shot('2-jardin');
 
   const fps = await measureFps(page);
-  check(fps >= MIN_FPS, `cadence dans le jardin : ${fps.toFixed(0)} images/s (minimum ${MIN_FPS} sur l'émulateur)`);
+  const dpr = await page.evaluate(() => window.__kz.view.dpr);
+  check(fps >= MIN_FPS, `cadence dans le jardin : ${fps.toFixed(0)} images/s, résolution ×${dpr} (minimum ${MIN_FPS} sur l'émulateur)`);
 
   // Galerie : on enregistre le jardin ; le retour referme la galerie.
   await toucherVers(page, '#gal', 'galerie au doigt', () => window.__kz.ui.panel);
