@@ -8,6 +8,7 @@
 <body class="pre">
 <canvas id="g" role="application" aria-label="Jardin de sable. Flèches pour déplacer le râteau, Espace pour ratisser ou poser une pierre."></canvas>
 <div class="top"><span class="mark">KevZen</span><span class="hint" id="hint">Glissez pour ratisser le sable</span></div>
+<div class="coach" id="coach" hidden aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M24 30V12a5 5 0 0110 0v14l12.6 3.2A6 6 0 0151 35.6L49 50a8 8 0 01-8 7H30.5a8 8 0 01-6.4-3.2L13.6 39.7a4.4 4.4 0 016.8-5.5L24 38z"/></svg></div>
 <div class="bar" id="bar" inert>
   <div class="grp" role="group" aria-label="Outils">
     <button id="t-rake" data-tool="rake" aria-pressed="true" title="Râteau (1)"><svg viewBox="0 0 24 24"><path d="M12 3v11M5 14h14M6 14v5M10 14v5M14 14v5M18 14v5"/></svg><span class="lbl">Râteau</span></button>
@@ -46,9 +47,9 @@
     <h1>KevZen</h1>
     <p>Un jardin de sable qui respire. Ratissez, posez des pierres, écoutez le jardin vous répondre.</p>
     <p class="resume" id="resume" hidden>Votre jardin vous attend, tel que vous l'avez laissé.</p>
+    <small class="note">Avec le son, c'est mieux. Casque conseillé.</small>
     <button class="go" id="go" autofocus>Entrer dans le jardin</button>
-    <small>Avec le son, c'est mieux. Casque conseillé.</small>
-    <small class="ver" id="ver"></small>
+    <div class="after"><small class="ver" id="ver"></small></div>
   </div>
 </div>
 <script type="module" src="/src/main.ts"></script>

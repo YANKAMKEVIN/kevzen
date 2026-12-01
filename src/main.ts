@@ -18,6 +18,7 @@ import { bindGallery, openGallery, closeGallery } from './ui/gallery';
 import { start, bindVisibility, loop, veille } from './ui/loop';
 import { bindAutosave, resumeAutosave, scheduleAutosave, autosave, flushAutosave } from './ui/autosave';
 import { initNatif, isNative } from './native/natif';
+import { coachDone, coachShown } from './ui/coach';
 
 const params = new URLSearchParams(location.search);
 const graine = Number(params.get('graine'));
@@ -29,7 +30,7 @@ $('ver').textContent = 'v' + VERSION;
 bindAudio(g);
 bindControls(openGallery);
 bindGallery();
-bindGestures(() => { refreshHistory(); scheduleAutosave(); });
+bindGestures(() => { refreshHistory(); scheduleAutosave(); coachDone(); });
 bindKeyboard(setHint);
 bindVisibility();
 bindAutosave();
@@ -51,7 +52,7 @@ initNatif({
 });
 
 /** Accès pour les tests de bout en bout (lecture seule en pratique). */
-const kz: Record<string, unknown> = { G: g, ui, save, clamp, stats, view, quality, loop, serialize: () => serializeGarden(g), autosave, heard, pointer };
+const kz: Record<string, unknown> = { G: g, ui, save, clamp, stats, view, quality, loop, serialize: () => serializeGarden(g), autosave, heard, pointer, coach: coachShown };
 Object.assign(window, { __kz: kz });
 
 // visuels peints (titre, sable, pierres) : le jeu démarre sans eux et les prend dès qu'ils arrivent
