@@ -1,5 +1,5 @@
 /** Boutons, lumières, clavier et liaison du jardin avec le son et le rendu. */
-import { MOODS, TINES, isMoodKey, type MoodKey } from '../core/config';
+import { MOODS, MOOD_KEYS, TINES, isMoodKey, type MoodKey } from '../core/config';
 import { markAll } from '../core/garden';
 import { undo, redo, canUndo, canRedo } from '../core/history';
 import { newGarden } from '../core/compose';
@@ -11,6 +11,8 @@ import { scheduleAutosave } from './autosave';
 import { keyCursor } from './gestures';
 import { shortcutFor } from './keys';
 import { enableKeyboard } from './keyboard';
+import { MOOD_GLYPHS } from './glyphs';
+import { showCoach } from './coach';
 
 const root = (): number => MOODS[save.mood].root;
 
@@ -83,7 +85,8 @@ export function bindControls(openGallery: () => void): void {
     ui.tni = (ui.tni + 1) % TINES.length; const [n, name, d] = TINES[ui.tni];
     g.tines = n; $('tinesL').textContent = name; $('tines').setAttribute('aria-label', `Largeur du râteau : ${name}`); $('tic').setAttribute('d', d); setTool('rake');
   };
-  $('moods').innerHTML = Object.entries(MOODS).map(([k, m]) => `<button class="sw" data-mood="${k}" title="${m.name}" aria-label="${m.name}" aria-pressed="false"><i style="background:${m.sw}"></i></button>`).join('');
+  // chaque lumière porte un signe en plus de sa couleur (soleil levant, soleil, soleil couchant, lune)
+  $('moods').innerHTML = MOOD_KEYS.map(k => `<button class="sw" data-mood="${k}" title="${MOODS[k].name}" aria-label="${MOODS[k].name}" aria-pressed="false"><i style="background:${MOODS[k].sw}"><svg viewBox="0 0 24 24" class="${MOOD_GLYPHS[k].ink}"><path d="${MOOD_GLYPHS[k].d}"/></svg></i></button>`).join('');
   document.querySelectorAll<HTMLElement>('[data-mood]').forEach(b => { b.onclick = () => { ensureAudio(); if (isMoodKey(b.dataset.mood)) setMood(b.dataset.mood); pluck(root(), .12, 0); }; });
   $('undo').onclick = doUndo;
   $('redo').onclick = doRedo;
@@ -110,5 +113,6 @@ export function bindControls(openGallery: () => void): void {
     if (byKey) $('g').focus(); else go.blur();
     setTimeout(() => { $('intro').style.display = 'none'; }, 1700);
     if (save.sound) setTimeout(() => bell(root() / 2, g.vw / 2), 200);
+    showCoach();
   };
 }

@@ -8,6 +8,7 @@ Un jardin zen génératif à jouer dans le navigateur. Ratissez le sable, posez 
 - **Pierre** : touchez le sable pour poser une pierre. Des cercles se tracent tout seuls autour, avec un son de cloche. Touchez une pierre pour la retirer.
 - **Lisser** : efface les traces.
 - **Largeur** : râteau fin, moyen ou large.
+- **Premier geste** : au tout premier lancement, une main glisse sur le sable pour montrer comment ratisser ; elle s'efface au premier trait.
 - **Lumières** : Aube (pétales de cerisier), Midi, Crépuscule (feuilles d'érable), Nuit (lucioles). La gamme musicale change avec la lumière.
 - **Méditer** : un jardinier invisible ratisse à votre place.
 - **Nouveau** compose un autre jardin, **Annuler** revient en arrière, **Rétablir** refait ce qui a été annulé.
@@ -105,6 +106,10 @@ Les tests de navigateur (`tests/e2e/*.spec.ts`, réglages dans `playwright.confi
   et n'efface pas « Rétablir ».
 - `clavier.spec.ts` : le jardin entier au clavier (accueil, ratisser, lisser, pierres, raccourcis, focus, galerie).
 - `cibles.spec.ts` : cibles d'au moins 44 px (iPhone SE, téléphone couché, Android 360 px), polices embarquées, mouvements réduits.
+- `grille.spec.ts` : la grille du top 10 mobile sur un téléphone debout. Bouton d'entrée d'au moins 240 × 52 px posé entre 72 et 79 % de la
+  hauteur, un seul écran avant de jouer, main fantôme qui glisse sur le sable jusqu'au premier trait (fait en moins de 10 s, puis retenu sur
+  l'appareil), quatre lumières signées (soleil levant, soleil, soleil couchant, lune : jamais la couleur seule), commandes de 44 px, consigne
+  lisible à 4,5:1 même sur le sable le plus clair.
 - `captures.spec.ts` : 6 captures de référence de l'interface (accueil, barre, galerie ; ordinateur et iPhone SE) dans
   `tests/e2e/captures/`, jardin masqué, horloge figée, Chromium sans hinting. Après un changement visuel voulu :
   `npx playwright test captures --update-snapshots`, puis relire les images.

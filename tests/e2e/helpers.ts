@@ -15,6 +15,7 @@ interface Kz {
   autosave: { writes: number; last: string; resumed: boolean };
   heard: { last: string; count: number };
   pointer(): { x: number; y: number };
+  coach(): boolean;
 }
 export interface Garden { stones: unknown[]; sand: string; tines: number; vw: number; vh: number }
 declare global {
