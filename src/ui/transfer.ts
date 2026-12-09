@@ -12,10 +12,10 @@ import { scheduleAutosave } from './autosave';
 
 export const IMPORT_ERRORS: Record<ImportError, string> = {
   vide: 'Ce fichier est vide : aucun jardin à ouvrir.',
-  'trop-gros': 'Ce fichier est bien trop gros pour être un jardin KevZen.',
-  illisible: 'Ce fichier est illisible : ce n\'est pas un jardin KevZen.',
-  etranger: 'Ce fichier ne vient pas de KevZen : choisissez un fichier .kevzen.json.',
-  'trop-recent': 'Ce jardin vient d\'une version plus récente de KevZen : rechargez la page pour la mettre à jour.',
+  'trop-gros': 'Ce fichier est bien trop gros pour être un jardin de « Sable et pierres ».',
+  illisible: 'Ce fichier est illisible : ce n\'est pas un jardin de « Sable et pierres ».',
+  etranger: 'Ce fichier ne vient pas de « Sable et pierres » : choisissez un fichier .kevzen.json.',
+  'trop-recent': 'Ce jardin vient d\'une version plus récente de « Sable et pierres » : rechargez la page pour la mettre à jour.',
   abime: 'Ce jardin est abîmé : il n\'a pas été ouvert, votre jardin n\'a pas bougé.',
 };
 
